@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    # Windows-only: the widget talks to shared memory, the registry and the
+    # tray through kernel32/user32/advapi32, so importing it anywhere else is
+    # meaningless.
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile
+        run: python -m compileall -q aida_temps scripts
+
+      - name: Import every module
+        # Nothing here reads a sensor, a registry key or an ini file at import
+        # time; if that ever changes, this step is where it will show up.
+        run: |
+          python -c "import aida_temps, aida_temps.aida, aida_temps.chrome, aida_temps.config, aida_temps.i18n, aida_temps.screens, aida_temps.sensors, aida_temps.tray, aida_temps.ui; print(aida_temps.__version__)"
+
+      - name: The icon builds from code
+        run: python scripts/make_icon.py
+
+      - name: CLI responds without an install
+        run: |
+          python -m aida_temps version
+          python -m aida_temps --help
+
+      - name: Survives having no AIDA64 at all
+        # A runner has no AIDA64, no shared-memory block and no registry key;
+        # every layer must report the absence rather than raise.
+        run: |
+          python -c "from aida_temps import aida, sensors; print(aida.exe_path()); print(aida.is_running()); print(sensors.read_shared_memory()); print(sensors.read_registry()); print(sensors.collect()['error'])"
+
+      - name: Doctor runs with nothing installed
+        run: python -m aida_temps doctor
+        continue-on-error: true
+
+      - name: Status explains itself with nothing installed
+        run: python -m aida_temps status
+        continue-on-error: true
+
+      - name: Scales stay sane
+        # The colour ramp and every meter divide by these; a zero-width scale
+        # would be a division by zero on somebody's unusual sensor.
+        run: |
+          python -c "from aida_temps import sensors; [print(f, s, sensors.fraction('TCPU', 70)) for f, s in sensors.SCALES.items()]; assert all(s[0] < s[1] < s[2] <= s[3] for s in sensors.SCALES.values())"
+
+      - name: Lint
+        run: |
+          python -m pip install --quiet ruff
+          ruff check .
+
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install --quiet build
+          python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
