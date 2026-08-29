@@ -101,8 +101,15 @@ if it is not. `pip install -e .` adds the `aida-temps` and `aida-temps-widget`
 commands, but nothing needs installing for the widget itself — `pythonw
 scripts\widget_entry.py` is the whole thing.
 
-To have the widget itself start with Windows, put a shortcut to that command in
-`shell:startup`.
+To put the widget on the desktop and into `shell:startup`, with the tray icon
+as its icon:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_shortcuts.ps1
+```
+
+`-NoStartup` makes the desktop shortcut only, `-Python` points at a particular
+`pythonw.exe`.
 
 ### Building an executable yourself
 
