@@ -89,7 +89,7 @@ in the box) and can be pinned with `"language"`.
 ## Install
 
 ```bash
-git clone https://github.com/Vovka666/aida64-temp-widget
+git clone https://github.com/volobado/aida64-temp-widget
 cd aida64-temp-widget
 
 python -m aida_temps setup --autostart   # AIDA64: export on, window hidden, starts at logon
@@ -284,8 +284,8 @@ what each failure means, and what to change when AIDA64 moves something.
 
 ## Family
 
-- [Lagrange - Gemini CLI (agy) Usage](https://github.com/Vovka666/antigravity-gemini-usage-widget)
-- [Lagrange - Claude Code Usage](https://github.com/Vovka666/claude-code-usage-widget)
+- [Lagrange - Gemini CLI (agy) Usage](https://github.com/volobado/antigravity-gemini-usage-widget)
+- [Lagrange - Claude Code Usage](https://github.com/volobado/claude-code-usage-widget)
 
 Same shape, same rule: read the numbers the tool itself reads, never estimate
 them, never make the person go looking.
