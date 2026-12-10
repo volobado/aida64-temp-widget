@@ -9,7 +9,7 @@ description = "Lagrange - AIDA64 Temps: CPU, GPU and drive temperatures from AID
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [{ name = "Volo Bado" }]
+authors = [{ name = "Voldemar Bado" }]
 keywords = ["aida64", "temperature", "sensors", "hardware-monitoring", "cpu-temp",
             "gpu-temp", "shared-memory", "widget", "desktop-widget", "windows",
             "system-monitor", "tray", "cli"]
